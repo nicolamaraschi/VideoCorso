@@ -146,10 +146,10 @@ export const Navbar: React.FC<NavbarProps> = ({ mobileMenuOpen: externalMobileMe
             </div>
           </div>
         ) : (
-          /* Authenticated Header (Left-aligned Typographic Brand, consistent with public header) */
-          <div className="flex items-center justify-between h-16">
-            {/* Left: Hamburger button for mobile/tablet (< xl) + Typographic Brand Logo */}
-            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          /* Authenticated Header (Centered Typographic Brand, no Sito button) */
+          <div className="relative flex items-center justify-between h-16">
+            {/* Left: Hamburger button for mobile/tablet (< xl) */}
+            <div className="flex items-center min-w-0 z-10">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -159,31 +159,36 @@ export const Navbar: React.FC<NavbarProps> = ({ mobileMenuOpen: externalMobileMe
               >
                 {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
+            </div>
 
-              <Link 
-                to={isAdminViewingStudentArea ? '/dashboard' : isAdmin ? '/admin' : '/dashboard'} 
-                className="flex flex-col items-start leading-none group py-1 shrink-0"
-              >
-                <span className="text-[15px] sm:text-lg lg:text-xl font-serif font-bold tracking-[0.14em] sm:tracking-[0.16em] text-[#1E1B18] uppercase whitespace-nowrap">
-                  Chiara Morocutti
-                </span>
-                <div className="flex items-center gap-1.5 w-full mt-0.5 sm:mt-1">
-                  <span className="h-[1px] bg-[#8A7E73]/50 flex-1"></span>
-                  <span className="text-[8.5px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.25em] font-serif uppercase text-[#8A7E73] font-medium whitespace-nowrap">
-                    Academy
+            {/* Center: Typographic Brand Logo + Area indicator badge */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-12">
+              <div className="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+                <Link 
+                  to={isAdminViewingStudentArea ? '/dashboard' : isAdmin ? '/admin' : '/dashboard'} 
+                  className="flex flex-col items-center leading-none group py-1 shrink-0"
+                >
+                  <span className="text-[15px] sm:text-lg lg:text-xl font-serif font-bold tracking-[0.14em] sm:tracking-[0.16em] text-[#1E1B18] uppercase whitespace-nowrap">
+                    Chiara Morocutti
                   </span>
-                  <span className="h-[1px] bg-[#8A7E73]/50 flex-1"></span>
-                </div>
-              </Link>
+                  <div className="flex items-center gap-1.5 w-full mt-0.5 sm:mt-1">
+                    <span className="h-[1px] bg-[#8A7E73]/50 flex-1"></span>
+                    <span className="text-[8.5px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.25em] font-serif uppercase text-[#8A7E73] font-medium whitespace-nowrap">
+                      Academy
+                    </span>
+                    <span className="h-[1px] bg-[#8A7E73]/50 flex-1"></span>
+                  </div>
+                </Link>
 
-              {/* Area indicator badge */}
-              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-[#F4EFEA] text-[#6E645B] border border-[#E8E1D5] ml-1 whitespace-nowrap">
-                {isAdminViewingStudentArea ? 'Area Corsista' : isAdmin ? 'Pannello Admin' : 'Area Corsista'}
-              </span>
+                {/* Area indicator badge */}
+                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-[#F4EFEA] text-[#6E645B] border border-[#E8E1D5] whitespace-nowrap">
+                  {isAdminViewingStudentArea ? 'Area Corsista' : isAdmin ? 'Pannello Admin' : 'Area Corsista'}
+                </span>
+              </div>
             </div>
 
             {/* Right: Actions / Quick Links */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0 z-10">
               {isAdminViewingStudentArea && (
                 <Link
                   to="/admin"
@@ -200,14 +205,6 @@ export const Navbar: React.FC<NavbarProps> = ({ mobileMenuOpen: externalMobileMe
                   <span>Admin</span>
                 </span>
               )}
-
-              <Link
-                to="/"
-                className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-sm border border-[#DCD3C7] text-[#5A5147] hover:text-[#18181B] hover:bg-white text-xs font-semibold uppercase tracking-wider transition"
-                title="Vai al sito pubblico"
-              >
-                Sito
-              </Link>
             </div>
           </div>
         )}
