@@ -187,3 +187,35 @@ aws --profile personale --region us-east-1 sesv2 send-email \
   --destination '{"ToAddresses":["tuamail@example.com"]}' \
   --content '{"Simple":{"Subject":{"Data":"Test SES","Charset":"UTF-8"},"Body":{"Html":{"Data":"<p>Test consegna riuscito</p>","Charset":"UTF-8"}}}}'
 ```
+
+---
+
+## 🪵 9. CloudWatch Logs Retention & Archiviazione Errori (`us-east-1`)
+
+Per contenere il rumore dei log operativi senza perdere la tracciabilità dei guasti, i log di produzione sono divisi su due livelli:
+
+1. **Log completi delle 8 Lambda (`retention: 60 giorni`)**:
+   - `/aws/lambda/prod-videocorso-admin-handler`
+   - `/aws/lambda/prod-videocorso-coupon-reservation-recovery`
+   - `/aws/lambda/prod-videocorso-course-handler`
+   - `/aws/lambda/prod-videocorso-payment-handler`
+   - `/aws/lambda/prod-videocorso-progress-handler`
+   - `/aws/lambda/prod-videocorso-provisioning-outbox`
+   - `/aws/lambda/prod-videocorso-video-handler`
+   - `/aws/lambda/prod-videocorso-video-transcode`
+
+2. **Archivio permanente SOLO errori (`Never expire`)**:
+   - Ogni Log Group ha un Subscription Filter (`videocorso-errors-only`) con pattern:
+     `?"ERROR" ?"error" ?"Error" ?"Traceback" ?"Exception" ?"Failed" ?"failed" ?"Task timed out" ?"Process exited"`
+   - La Lambda **`prod-videocorso-error-archiver`** (ruolo `prod-videocorso-error-archiver-role`, log propri a 14 giorni) riceve i soli eventi di errore e li salva:
+     - su **CloudWatch Logs** nel Log Group dedicato **`/aws/videocorso/errors-only`** (`retention: None`);
+     - su **S3** in `s3://prod-videocorso-cloudfront-logs-170884089098/lambda-errors/YYYY/MM/DD/*.jsonl`.
+
+### Comandi Rapidi Consultazione Errori:
+```bash
+# Ultimi errori di tutte le Lambda negli ultimi 30 giorni
+aws logs tail /aws/videocorso/errors-only --since 30d --profile personale --region us-east-1
+
+# Lista archivi JSONL su S3
+aws s3 ls s3://prod-videocorso-cloudfront-logs-170884089098/lambda-errors/ --recursive --profile personale
+```
